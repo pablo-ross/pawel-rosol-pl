@@ -208,12 +208,12 @@ compress_html:
 exclude:
   - "*.gem"
   - "*.gemspec"
-  # Self-hosted MathJax and Mermaid are 20 MB the site never loads: Chirpy pulls
-  # them only on a page with `math: true` or `mermaid: true`, and no post sets
-  # either. Drop the matching line here if one ever does - tools/test.sh fails
-  # the build if a post opts in while the library is still excluded.
+  # Self-hosted MathJax is 20 MB the site never loads: Chirpy pulls it only on a
+  # page with `math: true`, and no post sets it. Drop this line if one ever does
+  # - tools/test.sh fails the build if a post opts in while it is excluded.
+  # Mermaid (assets/lib/mermaid, 3.3 MB) is built in: posts with `mermaid: true`
+  # render ```mermaid code blocks as diagrams.
   - assets/lib/mathjax
-  - assets/lib/mermaid
   - docs
   - tmp
   - tools

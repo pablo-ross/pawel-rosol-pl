@@ -74,6 +74,7 @@ ruby tools/og-cards.rb
 - `docs/aeo-geo-seo-audit.md` — the AEO/GEO/SEO audit and phased action plan; the source of truth for what is done and what is outstanding. `docs/` is excluded from the build.
 - `docs/mydevil-hosting.md` — the production host: what mydevil supports, the current panel settings, what `.htaccess` does and how to roll it back.
 - `docs/og-cards.md` — the Open Graph preview cards: how `media/og/*.png` is generated, when to regenerate, and how the meta tags are set.
+- `docs/mermaid.md` — diagrams in posts: how to enable Mermaid, a template, and what was tested.
 - `docs/eeat-plan.md` — the E-E-A-T programme (trust page, review dates, citations, identity graph); extends the audit's §5.2 and §11 and lists the owner decisions it is blocked on.
 
 ### Front matter for posts
@@ -101,6 +102,7 @@ Optional fields:
 - `legal_status_date: YYYY-MM-DD` — **the day the author last checked this post against the law as it stands.** Nothing sets it automatically and nothing may set it on the author's behalf. Without it, a `legal: true` post shows its publication date plus an explicit "nie był weryfikowany" warning, which is the honest output for a 2020 post about law that has since changed. Stamping a review that did not happen is worse than showing none.
 - `sources:` — a list of `name:`/`url:` pairs, primary sources only (ELI, EUR-Lex, UODO decisions and guidance, standards). Rendered as a visible *Źródła* section by `_includes/post-sources.html` and emitted as `BlogPosting.citation`. Take the URL from the post body; do not add a source the post does not actually rely on
 - `post_footer: false` — suppress the source list, the author box and *Stan prawny* stamp on this post
+- `mermaid: true` — render every ` ```mermaid ` code block in the post as a diagram (flowchart, sequence, timeline, pie, gantt, …), drawn in the browser by the self-hosted `assets/lib/mermaid/mermaid.min.js` (3.3 MB, loaded only on pages that set this key). Chirpy re-renders the diagrams when the reader switches light/dark mode. Without the key the block shows as plain code. See `docs/mermaid.md`
 
 `_tabs/*.md` additionally carry `seo: type:` (`ProfilePage`, `ContactPage`, `CollectionPage`). Without it jekyll-seo-tag types them `BlogPosting` with the build time as `datePublished`.
 
@@ -196,7 +198,7 @@ Nothing should appear. The site loads no third-party resource at all, which is w
 
 Two consequences of the switch are easy to trip over:
 
-- **`assets/lib/mathjax` and `assets/lib/mermaid` are in `exclude:`.** They are 20 MB the site never loads; Chirpy pulls them only on a page with `math: true` or `mermaid: true`, and no document sets either. Drop the matching `exclude:` line if one ever does - `tools/test.sh` fails the build if a document opts in while the library is still excluded.
+- **`assets/lib/mathjax` is in `exclude:`.** It is 20 MB the site never loads; Chirpy pulls it only on a page with `math: true`, and no document sets it. Drop the `exclude:` line if one ever does - `tools/test.sh` fails the build if a document opts in while the library is still excluded. `assets/lib/mermaid` used to be excluded the same way and is now shipped, for `mermaid: true` posts; it renders under the current CSP (`script-src 'self'`, and the `style-src 'unsafe-inline'` already present covers the `<style>` Mermaid writes into each SVG).
 - **`_data/origin/basic.yml` is a full copy of the gem's, overridden here.** One line differs: the gem hardcodes dayjs's locale as `/assets/lib/dayjs/locale/en.js` with no `:LOCALE` placeholder (`cors.yml` has one) and chirpy-static-assets ships only `en.js`, so self-hosting silently moved dates to English. It points instead at `assets/js/dayjs-locale-pl.js`, the Polish locale vendored from npm `dayjs@1` (MIT). Jekyll replaces a theme data file wholesale rather than merging it, so this file must stay a **full** copy - re-diff it on a theme upgrade.
 
 ### Deployment
